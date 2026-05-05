@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Payment</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+</head>
+<body>
+
+<script src="../../components/sidebar.js"></script>
+
+<div class="main-content">
+  <h2>Payment</h2>
+
+  <div class="form-box">
+    <label>Payment Method</label>
+    <select id="method">
+      <option>UPI</option>
+      <option>Card</option>
+      <option>Cash</option>
+    </select>
+
+    <button class="btn" onclick="pay()">Pay Now</button>
+  </div>
+</div>
+
+<script src="../../js/payment.js"></script>
+</body>
+</html>

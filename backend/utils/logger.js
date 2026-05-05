@@ -1,0 +1,1 @@
+logger.info(`WebSocket client connected. Total: ${clients.length}`);

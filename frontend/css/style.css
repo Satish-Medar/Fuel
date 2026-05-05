@@ -1,0 +1,36 @@
+:root {
+  --primary: #2563eb;
+  --secondary: #1e293b;
+  --bg: #f4f6f9;
+  --white: #fff;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: var(--bg);
+}
+
+/* Buttons */
+.btn {
+  background: var(--primary);
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  cursor: pointer;
+}
+
+/* Form */
+.form-box {
+  width: 350px;
+  margin: 60px auto;
+  background: var(--white);
+  padding: 25px;
+  border-radius: 10px;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+}
