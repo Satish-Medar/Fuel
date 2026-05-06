@@ -1,25 +1,23 @@
-const mysql = require("mysql2");
+const mongoose = require("mongoose");
 require("dotenv").config();
 
-const pool = mysql.createPool({
-  host:     process.env.DB_HOST     || "localhost",
-  user:     process.env.DB_USER     || "root",
-  password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME     || "fuel_delivery",
-  port:     process.env.DB_PORT     || 3306,
-  waitForConnections: true,
-  connectionLimit:    10,
-  queueLimit:         0,
+const uri =
+  process.env.MONGODB_URI || "mongodb://localhost:27017/fuel_delivery";
+
+mongoose.set("strictQuery", false);
+
+mongoose.connect(uri).catch((err) => {
+  console.error("MongoDB connection failed:", err.message);
 });
 
-// Test connection on startup
-pool.getConnection((err, connection) => {
-  if (err) {
-    console.error("❌  Database connection failed:", err.message);
-  } else {
-    console.log("✅  Connected to MySQL database:", process.env.DB_NAME || "fuel_delivery");
-    connection.release();
-  }
+const db = mongoose.connection;
+
+db.on("error", (err) => {
+  console.error("MongoDB connection error:", err.message);
 });
 
-module.exports = pool.promise();
+db.once("open", () => {
+  console.log(`Connected to MongoDB database: ${uri}`);
+});
+
+module.exports = mongoose;

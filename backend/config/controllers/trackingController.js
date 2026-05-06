@@ -1,20 +1,17 @@
-const db = require("../config/db");
+const { Delivery, Order, DeliveryPerson } = require("../models");
+const { fail } = require("../../utils/validators");
 
 // GET live location for a delivery
 exports.getTracking = async (req, res) => {
   try {
-    const [rows] = await db.query(
-      `SELECT d.delivery_id, d.order_id, d.status, d.latitude, d.longitude,
-              d.fuel_loaded_litres, d.fuel_delivered_litres, d.fuel_loss,
-              d.scheduled_at, d.delivered_at,
-              dp.full_name AS delivery_person, dp.phone, dp.vehicle_no
-       FROM deliveries d
-       LEFT JOIN delivery_persons dp ON dp.person_id = d.person_id
-       WHERE d.order_id = ?`,
-      [req.params.order_id]
-    );
-    if (!rows.length) return res.status(404).json({ success: false, message: "No delivery found for this order" });
-    res.json({ success: true, data: rows[0] });
+    const delivery = await Delivery.findOne({
+      order_id: req.params.order_id,
+    }).populate("person_id");
+    if (!delivery)
+      return res
+        .status(404)
+        .json({ success: false, message: "No delivery found for this order" });
+    res.json({ success: true, data: delivery });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -23,11 +20,25 @@ exports.getTracking = async (req, res) => {
 // PATCH update GPS coordinates
 exports.updateLocation = async (req, res) => {
   const { latitude, longitude } = req.body;
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+    return fail(res, "Latitude must be between -90 and 90.");
+  }
+  if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
+    return fail(res, "Longitude must be between -180 and 180.");
+  }
+
   try {
-    await db.query(
-      "UPDATE deliveries SET latitude = ?, longitude = ? WHERE order_id = ?",
-      [latitude, longitude, req.params.order_id]
+    const delivery = await Delivery.findOneAndUpdate(
+      { order_id: req.params.order_id },
+      { latitude: lat, longitude: lng },
+      { new: true },
     );
+    if (!delivery)
+      return res
+        .status(404)
+        .json({ success: false, message: "Delivery not found" });
     res.json({ success: true, message: "Location updated" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -37,19 +48,23 @@ exports.updateLocation = async (req, res) => {
 // GET all deliveries with status history (admin real-time view)
 exports.getAllTracking = async (req, res) => {
   try {
-    const [rows] = await db.query(`
-      SELECT d.delivery_id, d.order_id, d.status, d.latitude, d.longitude,
-             d.fuel_loaded_litres, d.fuel_delivered_litres, d.fuel_loss,
-             d.scheduled_at, d.delivered_at,
-             c.full_name AS customer_name, c.phone AS customer_phone,
-             dp.full_name AS delivery_person, dp.vehicle_no
-      FROM deliveries d
-      JOIN orders o ON o.order_id = d.order_id
-      JOIN customers c ON c.customer_id = o.customer_id
-      LEFT JOIN delivery_persons dp ON dp.person_id = d.person_id
-      ORDER BY d.delivery_id DESC
-    `);
-    res.json({ success: true, data: rows });
+    const rows = await Delivery.find()
+      .populate({
+        path: "order_id",
+        populate: { path: "customer_id", select: "full_name phone" },
+      })
+      .populate("person_id")
+      .sort({ created_at: -1 });
+
+    const formatted = rows.map((delivery) => ({
+      ...delivery.toJSON(),
+      customer_name: delivery.order_id?.customer_id?.full_name || null,
+      customer_phone: delivery.order_id?.customer_id?.phone || null,
+      delivery_person: delivery.person_id?.full_name || null,
+      vehicle_no: delivery.person_id?.vehicle_no || null,
+    }));
+
+    res.json({ success: true, data: formatted });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

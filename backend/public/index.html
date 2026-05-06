@@ -1,167 +1,520 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FuelDrop — Fuel Delivery Management</title>
-  <meta name="description" content="FuelDrop: Real-time fuel ordering, tracking, and management dashboard." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
-</head>
-<body>
-<aside class="sidebar" id="sidebar">
-  <div class="sidebar-brand"><div class="brand-icon">⛽</div><span>FuelDrop</span></div>
-  <nav class="sidebar-nav">
-    <a href="#" class="nav-item active" data-page="dashboard"><span class="nav-icon">📊</span> Dashboard</a>
-    <a href="#" class="nav-item" data-page="orders"><span class="nav-icon">📋</span> Orders</a>
-    <a href="#" class="nav-item" data-page="new-order"><span class="nav-icon">➕</span> New Order</a>
-    <a href="#" class="nav-item" data-page="tracking"><span class="nav-icon">📍</span> Tracking</a>
-    <a href="#" class="nav-item" data-page="deliveries"><span class="nav-icon">🚚</span> Deliveries</a>
-    <a href="#" class="nav-item" data-page="payments"><span class="nav-icon">💳</span> Payments</a>
-    <a href="#" class="nav-item" data-page="customers"><span class="nav-icon">👥</span> Customers</a>
-    <a href="#" class="nav-item" data-page="fuel-types"><span class="nav-icon">🛢️</span> Fuel Types</a>
-  </nav>
-  <div class="sidebar-footer">v1.0.0</div>
-</aside>
-
-<main class="main-content" id="mainContent">
-  <header class="topbar">
-    <button class="menu-toggle" id="menuToggle">☰</button>
-    <div class="topbar-title" id="pageTitle">Dashboard</div>
-    <div class="topbar-actions">
-      <div class="topbar-time" id="clock"></div>
-      <div class="avatar">FD</div>
-    </div>
-  </header>
-
-  <div class="toast" id="toast"></div>
-
-  <!-- DASHBOARD -->
-  <section class="page active" id="page-dashboard">
-    <div class="page-header"><h1>Dashboard Overview</h1><p>Live snapshot of your fuel delivery operations</p></div>
-    <div class="stats-grid">
-      <div class="stat-card"><div class="stat-icon" style="--c:#6366f1">📦</div><div class="stat-info"><span class="stat-value" id="statOrders">—</span><span class="stat-label">Total Orders</span></div></div>
-      <div class="stat-card"><div class="stat-icon" style="--c:#10b981">₹</div><div class="stat-info"><span class="stat-value" id="statRevenue">—</span><span class="stat-label">Revenue</span></div></div>
-      <div class="stat-card"><div class="stat-icon" style="--c:#f59e0b">⏳</div><div class="stat-info"><span class="stat-value" id="statPending">—</span><span class="stat-label">Pending</span></div></div>
-      <div class="stat-card"><div class="stat-icon" style="--c:#3b82f6">✅</div><div class="stat-info"><span class="stat-value" id="statDelivered">—</span><span class="stat-label">Delivered</span></div></div>
-      <div class="stat-card"><div class="stat-icon" style="--c:#ec4899">👤</div><div class="stat-info"><span class="stat-value" id="statCustomers">—</span><span class="stat-label">Customers</span></div></div>
-    </div>
-    <div class="section-header"><h2>Recent Orders</h2></div>
-    <div class="table-card" id="dashRecentOrders"><div class="loading">Loading…</div></div>
-  </section>
-
-  <!-- ORDERS -->
-  <section class="page" id="page-orders">
-    <div class="page-header"><h1>All Orders</h1><p>View and manage every fuel order</p></div>
-    <div class="table-card" id="ordersTable"><div class="loading">Loading…</div></div>
-  </section>
-
-  <!-- NEW ORDER -->
-  <section class="page" id="page-new-order">
-    <div class="page-header"><h1>Place New Order</h1><p>Create a fuel delivery order</p></div>
-    <div class="form-card">
-      <form id="orderForm">
-        <div class="form-grid">
-          <div class="form-group"><label>Customer ID</label><input type="number" id="orderCustomerId" placeholder="e.g. 1" required /></div>
-          <div class="form-group"><label>Delivery Notes</label><input type="text" id="orderNotes" placeholder="Optional" /></div>
-        </div>
-        <div class="section-header" style="margin-top:1.5rem"><h3>Fuel Items</h3></div>
-        <div id="fuelItemsContainer"></div>
-        <button type="button" class="btn btn-outline" id="addItemBtn" style="margin-top:.75rem">+ Add Fuel Item</button>
-        <div class="form-actions"><button type="submit" class="btn btn-primary">🚀 Place Order</button></div>
-      </form>
-    </div>
-  </section>
-
-  <!-- TRACKING -->
-  <section class="page" id="page-tracking">
-    <div class="page-header"><h1>Delivery Tracking</h1><p>Real-time delivery status and location</p></div>
-    <div class="form-card" style="margin-bottom:1.5rem">
-      <div class="form-grid">
-        <div class="form-group"><label>Order ID</label><input type="number" id="trackOrderId" placeholder="Enter order ID" /></div>
-        <div class="form-group" style="display:flex;align-items:flex-end"><button class="btn btn-primary" id="trackBtn">🔍 Track</button></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FuelDrop — Fuel Delivery Management</title>
+    <meta
+      name="description"
+      content="FuelDrop: Real-time fuel ordering, tracking, and management dashboard."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <noscript>
+      <div class="noscript-banner">
+        JavaScript is required for FuelDrop to work. Please enable JavaScript
+        and reload the page.
       </div>
-    </div>
-    <div id="trackingResult"></div>
-    <div class="section-header"><h2>All Active Deliveries</h2></div>
-    <div class="table-card" id="trackingTable"><div class="loading">Loading…</div></div>
-  </section>
+    </noscript>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">⛽</div>
+        <span>FuelDrop</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="dashboard"
+          ><span class="nav-icon">📊</span> Dashboard</a
+        >
+        <a href="#" class="nav-item" data-page="orders"
+          ><span class="nav-icon">📋</span> Orders</a
+        >
+        <a href="#" class="nav-item" data-page="new-order"
+          ><span class="nav-icon">➕</span> New Order</a
+        >
+        <a href="#" class="nav-item" data-page="tracking"
+          ><span class="nav-icon">📍</span> Tracking</a
+        >
+        <a href="#" class="nav-item" data-page="deliveries"
+          ><span class="nav-icon">🚚</span> Deliveries</a
+        >
+        <a href="#" class="nav-item" data-page="payments"
+          ><span class="nav-icon">💳</span> Payments</a
+        >
+        <a href="#" class="nav-item" data-page="customers"
+          ><span class="nav-icon">👥</span> Customers</a
+        >
+        <a href="#" class="nav-item" data-page="fuel-types"
+          ><span class="nav-icon">🛢️</span> Fuel Types</a
+        >
+      </nav>
+      <div class="sidebar-footer">v1.0.0</div>
+    </aside>
 
-  <!-- DELIVERIES -->
-  <section class="page" id="page-deliveries">
-    <div class="page-header"><h1>Deliveries</h1><p>Assign and manage delivery operations</p></div>
-    <div class="form-card" style="margin-bottom:1.5rem">
-      <h3 style="margin-bottom:1rem">Assign New Delivery</h3>
-      <form id="assignForm">
-        <div class="form-grid">
-          <div class="form-group"><label>Order ID</label><input type="number" id="assignOrderId" required placeholder="Order ID" /></div>
-          <div class="form-group"><label>Delivery Person</label><select id="assignPerson"><option value="">Loading…</option></select></div>
-          <div class="form-group"><label>Fuel Loaded (litres)</label><input type="number" step="0.01" id="assignFuelLoaded" placeholder="50.00" /></div>
-          <div class="form-group"><label>Scheduled At</label><input type="datetime-local" id="assignScheduled" /></div>
+    <main class="main-content" id="mainContent">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="topbar-title" id="pageTitle">Dashboard</div>
+        <div class="topbar-actions">
+          <div class="topbar-time" id="clock"></div>
+          <button id="logout-btn" class="btn btn-secondary">Logout</button>
+          <div class="avatar">FD</div>
         </div>
-        <div class="form-actions"><button type="submit" class="btn btn-primary">🚚 Assign Delivery</button></div>
-      </form>
-    </div>
-    <div class="section-header"><h2>All Deliveries</h2></div>
-    <div class="table-card" id="deliveriesTable"><div class="loading">Loading…</div></div>
-  </section>
+      </header>
 
-  <!-- PAYMENTS -->
-  <section class="page" id="page-payments">
-    <div class="page-header"><h1>Payments</h1><p>Record and view transactions</p></div>
-    <div class="form-card" style="margin-bottom:1.5rem">
-      <h3 style="margin-bottom:1rem">Record Payment</h3>
-      <form id="paymentForm">
-        <div class="form-grid">
-          <div class="form-group"><label>Order ID</label><input type="number" id="payOrderId" required placeholder="Order ID" /></div>
-          <div class="form-group"><label>Amount (₹)</label><input type="number" step="0.01" id="payAmount" required placeholder="0.00" /></div>
-          <div class="form-group"><label>Payment Method</label><select id="payMethod"><option value="">Select method</option></select></div>
-          <div class="form-group"><label>Transaction Ref</label><input type="text" id="payRef" placeholder="Optional ref" /></div>
+      <div class="toast" id="toast"></div>
+
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h1>Dashboard Overview</h1>
+          <p>Live snapshot of your fuel delivery operations</p>
         </div>
-        <div class="form-actions"><button type="submit" class="btn btn-primary">💳 Record Payment</button></div>
-      </form>
-    </div>
-    <div class="table-card" id="paymentsTable"><div class="loading">Loading…</div></div>
-  </section>
-
-  <!-- CUSTOMERS -->
-  <section class="page" id="page-customers">
-    <div class="page-header"><h1>Customers</h1><p>Manage registered customers</p></div>
-    <div class="form-card" style="margin-bottom:1.5rem">
-      <h3 style="margin-bottom:1rem">Add Customer</h3>
-      <form id="customerForm">
-        <div class="form-grid">
-          <div class="form-group"><label>Full Name</label><input type="text" id="custName" required placeholder="John Doe" /></div>
-          <div class="form-group"><label>Email</label><input type="email" id="custEmail" required placeholder="john@example.com" /></div>
-          <div class="form-group"><label>Phone</label><input type="text" id="custPhone" placeholder="9876543210" /></div>
-          <div class="form-group"><label>Password</label><input type="password" id="custPassword" required placeholder="••••••••" /></div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="--c: #6366f1">📦</div>
+            <div class="stat-info">
+              <span class="stat-value" id="statOrders">—</span
+              ><span class="stat-label">Total Orders</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="--c: #10b981">₹</div>
+            <div class="stat-info">
+              <span class="stat-value" id="statRevenue">—</span
+              ><span class="stat-label">Revenue</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="--c: #f59e0b">⏳</div>
+            <div class="stat-info">
+              <span class="stat-value" id="statPending">—</span
+              ><span class="stat-label">Pending</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="--c: #3b82f6">✅</div>
+            <div class="stat-info">
+              <span class="stat-value" id="statDelivered">—</span
+              ><span class="stat-label">Delivered</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="--c: #ec4899">👤</div>
+            <div class="stat-info">
+              <span class="stat-value" id="statCustomers">—</span
+              ><span class="stat-label">Customers</span>
+            </div>
+          </div>
         </div>
-        <div class="form-actions"><button type="submit" class="btn btn-primary">➕ Add Customer</button></div>
-      </form>
-    </div>
-    <div class="table-card" id="customersTable"><div class="loading">Loading…</div></div>
-  </section>
-
-  <!-- FUEL TYPES -->
-  <section class="page" id="page-fuel-types">
-    <div class="page-header"><h1>Fuel Types &amp; Pricing</h1><p>Manage available fuels and prices</p></div>
-    <div class="form-card" style="margin-bottom:1.5rem">
-      <h3 style="margin-bottom:1rem">Add Fuel Type</h3>
-      <form id="fuelForm">
-        <div class="form-grid">
-          <div class="form-group"><label>Fuel Name</label><input type="text" id="fuelName" required placeholder="e.g. Petrol" /></div>
-          <div class="form-group"><label>Price per Unit (₹)</label><input type="number" step="0.01" id="fuelPrice" required placeholder="0.00" /></div>
-          <div class="form-group"><label>Unit</label><select id="fuelUnit"><option value="litre">Litre</option><option value="kg">Kg</option></select></div>
-          <div class="form-group"><label>Description</label><input type="text" id="fuelDesc" placeholder="Optional" /></div>
+        <div class="section-header"><h2>Recent Orders</h2></div>
+        <div class="table-card" id="dashRecentOrders">
+          <div class="loading">Loading…</div>
         </div>
-        <div class="form-actions"><button type="submit" class="btn btn-primary">💾 Save Fuel Type</button></div>
-      </form>
-    </div>
-    <div class="fuel-cards-grid" id="fuelCardsGrid"><div class="loading">Loading…</div></div>
-  </section>
+      </section>
 
-</main>
-<script src="js/app.js"></script>
-</body>
+      <!-- ORDERS -->
+      <section class="page" id="page-orders">
+        <div class="page-header">
+          <h1>All Orders</h1>
+          <p>View and manage every fuel order</p>
+        </div>
+        <div class="table-card" id="ordersTable">
+          <div class="loading">Loading…</div>
+        </div>
+      </section>
+
+      <!-- NEW ORDER -->
+      <section class="page" id="page-new-order">
+        <div class="page-header">
+          <h1>Place New Order</h1>
+          <p>Create a fuel delivery order</p>
+        </div>
+        <div class="form-card">
+          <form id="orderForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Customer ID</label
+                ><input
+                  type="number"
+                  id="orderCustomerId"
+                  placeholder="e.g. 1"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label>Delivery Notes</label
+                ><input type="text" id="orderNotes" placeholder="Optional" />
+              </div>
+            </div>
+            <div class="section-header" style="margin-top: 1.5rem">
+              <h3>Fuel Items</h3>
+            </div>
+            <div id="fuelItemsContainer"></div>
+            <button
+              type="button"
+              class="btn btn-outline"
+              id="addItemBtn"
+              style="margin-top: 0.75rem"
+            >
+              + Add Fuel Item
+            </button>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">
+                🚀 Place Order
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TRACKING -->
+      <section class="page" id="page-tracking">
+        <div class="page-header">
+          <h1>Delivery Tracking</h1>
+          <p>Real-time delivery status and location</p>
+        </div>
+        <div class="form-card" style="margin-bottom: 1.5rem">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Order ID</label
+              ><input
+                type="number"
+                id="trackOrderId"
+                placeholder="Enter order ID"
+              />
+            </div>
+            <div
+              class="form-group"
+              style="display: flex; align-items: flex-end"
+            >
+              <button class="btn btn-primary" id="trackBtn">🔍 Track</button>
+            </div>
+          </div>
+        </div>
+        <div id="trackingResult"></div>
+        <div class="section-header"><h2>All Active Deliveries</h2></div>
+        <div class="table-card" id="trackingTable">
+          <div class="loading">Loading…</div>
+        </div>
+      </section>
+
+      <!-- DELIVERIES -->
+      <section class="page" id="page-deliveries">
+        <div class="page-header">
+          <h1>Deliveries</h1>
+          <p>Assign and manage delivery operations</p>
+        </div>
+        <div class="form-card" style="margin-bottom: 1.5rem">
+          <h3 style="margin-bottom: 1rem">Assign New Delivery</h3>
+          <form id="assignForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Order ID</label
+                ><input
+                  type="number"
+                  id="assignOrderId"
+                  required
+                  placeholder="Order ID"
+                />
+              </div>
+              <div class="form-group">
+                <label>Delivery Person</label
+                ><select id="assignPerson">
+                  <option value="">Loading…</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Fuel Loaded (litres)</label
+                ><input
+                  type="number"
+                  step="0.01"
+                  id="assignFuelLoaded"
+                  placeholder="50.00"
+                />
+              </div>
+              <div class="form-group">
+                <label>Scheduled At</label
+                ><input type="datetime-local" id="assignScheduled" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">
+                🚚 Assign Delivery
+              </button>
+            </div>
+          </form>
+        </div>
+        <div class="section-header"><h2>All Deliveries</h2></div>
+        <div class="table-card" id="deliveriesTable">
+          <div class="loading">Loading…</div>
+        </div>
+      </section>
+
+      <!-- PAYMENTS -->
+      <section class="page" id="page-payments">
+        <div class="page-header">
+          <h1>Payments</h1>
+          <p>Record and view transactions</p>
+        </div>
+        <div class="form-card" style="margin-bottom: 1.5rem">
+          <h3 style="margin-bottom: 1rem">Record Payment</h3>
+          <form id="paymentForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Order ID</label
+                ><input
+                  type="number"
+                  id="payOrderId"
+                  required
+                  placeholder="Order ID"
+                />
+              </div>
+              <div class="form-group">
+                <label>Amount (₹)</label
+                ><input
+                  type="number"
+                  step="0.01"
+                  id="payAmount"
+                  required
+                  placeholder="0.00"
+                />
+              </div>
+              <div class="form-group">
+                <label>Payment Method</label
+                ><select id="payMethod">
+                  <option value="">Select method</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Transaction Ref</label
+                ><input type="text" id="payRef" placeholder="Optional ref" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">
+                💳 Record Payment
+              </button>
+            </div>
+          </form>
+        </div>
+        <div class="table-card" id="paymentsTable">
+          <div class="loading">Loading…</div>
+        </div>
+      </section>
+
+      <!-- CUSTOMERS -->
+      <section class="page" id="page-customers">
+        <div class="page-header">
+          <h1>Customers</h1>
+          <p>Manage registered customers</p>
+        </div>
+        <div class="form-card" style="margin-bottom: 1.5rem">
+          <h3 style="margin-bottom: 1rem">Add Customer</h3>
+          <form id="customerForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Full Name</label
+                ><input
+                  type="text"
+                  id="custName"
+                  required
+                  placeholder="John Doe"
+                />
+              </div>
+              <div class="form-group">
+                <label>Email</label
+                ><input
+                  type="email"
+                  id="custEmail"
+                  required
+                  placeholder="john@example.com"
+                />
+              </div>
+              <div class="form-group">
+                <label>Phone</label
+                ><input type="text" id="custPhone" placeholder="9876543210" />
+              </div>
+              <div class="form-group">
+                <label>Password</label
+                ><input
+                  type="password"
+                  id="custPassword"
+                  required
+                  placeholder="••••••••"
+                />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">
+                ➕ Add Customer
+              </button>
+            </div>
+          </form>
+        </div>
+        <div class="table-card" id="customersTable">
+          <div class="loading">Loading…</div>
+        </div>
+      </section>
+
+      <!-- FUEL TYPES -->
+      <section class="page" id="page-fuel-types">
+        <div class="page-header">
+          <h1>Fuel Types &amp; Pricing</h1>
+          <p>Manage available fuels and prices</p>
+        </div>
+        <div class="form-card" style="margin-bottom: 1.5rem">
+          <h3 style="margin-bottom: 1rem">Add Fuel Type</h3>
+          <form id="fuelForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Fuel Name</label
+                ><input
+                  type="text"
+                  id="fuelName"
+                  required
+                  placeholder="e.g. Petrol"
+                />
+              </div>
+              <div class="form-group">
+                <label>Price per Unit (₹)</label
+                ><input
+                  type="number"
+                  step="0.01"
+                  id="fuelPrice"
+                  required
+                  placeholder="0.00"
+                />
+              </div>
+              <div class="form-group">
+                <label>Unit</label
+                ><select id="fuelUnit">
+                  <option value="litre">Litre</option>
+                  <option value="kg">Kg</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Description</label
+                ><input type="text" id="fuelDesc" placeholder="Optional" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">
+                💾 Save Fuel Type
+              </button>
+            </div>
+          </form>
+        </div>
+        <div class="fuel-cards-grid" id="fuelCardsGrid">
+          <div class="loading">Loading…</div>
+        </div>
+      </section>
+
+      <!-- LOGIN PAGE -->
+      <section class="page" id="page-login">
+        <div class="auth-container">
+          <div class="auth-card">
+            <div class="auth-header">
+              <h2>Login to FuelDrop</h2>
+              <p>Access your fuel delivery dashboard</p>
+            </div>
+            <form id="login-form" class="auth-form">
+              <div class="form-group">
+                <label for="login-email">Email</label>
+                <input
+                  type="email"
+                  id="login-email"
+                  required
+                  placeholder="your@email.com"
+                />
+              </div>
+              <div class="form-group">
+                <label for="login-password">Password</label>
+                <input
+                  type="password"
+                  id="login-password"
+                  required
+                  placeholder="Your password"
+                />
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">
+                Login
+              </button>
+            </form>
+            <div class="auth-footer">
+              <p>
+                Don't have an account?
+                <a href="#" onclick="showPage('register')">Register here</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REGISTER PAGE -->
+      <section class="page" id="page-register">
+        <div class="auth-container">
+          <div class="auth-card">
+            <div class="auth-header">
+              <h2>Create Account</h2>
+              <p>Join FuelDrop for seamless fuel delivery</p>
+            </div>
+            <form id="register-form" class="auth-form">
+              <div class="form-group">
+                <label for="register-name">Full Name</label>
+                <input
+                  type="text"
+                  id="register-name"
+                  required
+                  placeholder="John Doe"
+                />
+              </div>
+              <div class="form-group">
+                <label for="register-email">Email</label>
+                <input
+                  type="email"
+                  id="register-email"
+                  required
+                  placeholder="your@email.com"
+                />
+              </div>
+              <div class="form-group">
+                <label for="register-phone">Phone (Optional)</label>
+                <input
+                  type="tel"
+                  id="register-phone"
+                  placeholder="+91 9876543210"
+                />
+              </div>
+              <div class="form-group">
+                <label for="register-password">Password</label>
+                <input
+                  type="password"
+                  id="register-password"
+                  required
+                  placeholder="Create a strong password"
+                />
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">
+                Register
+              </button>
+            </form>
+            <div class="auth-footer">
+              <p>
+                Already have an account?
+                <a href="#" onclick="showPage('login')">Login here</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+  </body>
 </html>

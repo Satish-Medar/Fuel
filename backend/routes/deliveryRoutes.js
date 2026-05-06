@@ -1,12 +1,13 @@
 const express = require("express");
-const router  = express.Router();
-const ctrl    = require("../controllers/deliveryController");
+const router = express.Router();
+const ctrl = require("../config/controllers/deliveryController");
+const { authenticateToken } = require("../middlewares/authMiddleware");
 
-router.get("/",                       ctrl.getAllDeliveries);
-router.get("/persons",                ctrl.getDeliveryPersons);
-router.get("/order/:order_id",        ctrl.getDeliveryByOrder);
-router.get("/:id/history",            ctrl.getStatusHistory);
-router.post("/",                      ctrl.assignDelivery);
-router.patch("/:id/status",          ctrl.updateDeliveryStatus);
+router.get("/", authenticateToken, ctrl.getAllDeliveries);
+router.get("/persons", authenticateToken, ctrl.getDeliveryPersons);
+router.get("/order/:order_id", authenticateToken, ctrl.getDeliveryByOrder);
+router.get("/:id/history", authenticateToken, ctrl.getStatusHistory);
+router.post("/", authenticateToken, ctrl.assignDelivery);
+router.patch("/:id/status", authenticateToken, ctrl.updateDeliveryStatus);
 
 module.exports = router;
